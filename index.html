@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Legal Compliance Monitor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-overlay" class="login-overlay">
+        <div class="login-card">
+            <div class="logo" style="justify-content:center; border:none; padding-bottom:10px; margin-bottom:20px; font-size:2rem;">
+                <i class="fa-solid fa-scale-balanced"></i><span>ComplyAI</span>
+            </div>
+            <h2 style="text-align:center; margin-bottom:25px; font-weight:600;">Secure Portal</h2>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" placeholder="user@company.com" value="demo@complyai.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" value="password123">
+            </div>
+            <div class="form-group">
+                <label>Access Role</label>
+                <select id="login-role">
+                    <option value="admin">Global Admin</option>
+                    <option value="HR">HR Department</option>
+                    <option value="Finance">Finance Department</option>
+                    <option value="Operations">Operations</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" id="btn-login" style="width:100%; justify-content:center; padding:12px; margin-top:10px; font-size:1rem;">Authenticate</button>
+        </div>
+    </div>
+
+    <div class="app-container" id="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-scale-balanced"></i>
+                <span>ComplyAI</span>
+            </div>
+            <nav>
+                <a href="#" class="nav-item active" data-view="dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                <a href="#" class="nav-item" data-view="regulations"><i class="fa-solid fa-gavel"></i> Regulations</a>
+                <a href="#" class="nav-item" data-view="policies"><i class="fa-solid fa-file-contract"></i> Policies</a>
+                <a href="#" class="nav-item" data-view="audit"><i class="fa-solid fa-list-check"></i> Audit Log</a>
+            </nav>
+            <div class="role-selector">
+                <label for="role-select">View As Role:</label>
+                <select id="role-select">
+                    <option value="admin">Global Admin</option>
+                    <option value="HR">HR Department</option>
+                    <option value="Finance">Finance Department</option>
+                    <option value="Operations">Operations</option>
+                    <option value="IT">IT Department</option>
+                    <option value="Compliance">Compliance Team</option>
+                </select>
+                <br>
+                <label for="region-select">Region (Scope):</label>
+                <select id="region-select">
+                    <option value="All">All Regions</option>
+                    <option value="Global">Global HQ</option>
+                    <option value="USA">USA</option>
+                    <option value="EU">EU</option>
+                    <option value="Asia">Asia</option>
+                </select>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header>
+                <div class="header-title">
+                    <h1 id="page-title">Dashboard</h1>
+                    <p id="page-subtitle">Real-time AI compliance overview</p>
+                </div>
+                
+                <div class="header-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="global-search" placeholder="Search regulations, policies..." autocomplete="off">
+                    <div class="dropdown-menu search-dropdown" id="search-suggestions">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <button class="btn btn-warning tooltip-container" id="btn-simulate-event">
+                        <i class="fa-solid fa-bolt"></i> Simulate KYC Change
+                        <span class="tooltip-text" style="bottom:-30px;">Trigger AI compliance detection anomaly</span>
+                    </button>
+                    
+                    <div class="notification-bell tooltip-container" id="notification-wrapper">
+                        <i class="fa-solid fa-bell" id="notification-bell-icon" style="padding:10px;"></i>
+                        <span class="badge hidden" id="notif-badge">0</span>
+                        
+                        <!-- Notifications Dropdown -->
+                        <div class="dropdown-menu" id="notif-dropdown">
+                            <div class="dropdown-header" style="padding:10px 15px; border-bottom:1px solid var(--border-color); font-weight:600;">Recent Alerts</div>
+                            <div id="notif-list">
+                                <div style="padding:15px; text-align:center; color:var(--text-secondary); font-size:0.8rem">No recent alerts</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="user-profile tooltip-container" id="profile-wrapper" style="position:relative;">
+                        <img src="https://ui-avatars.com/api/?name=Admin+User&background=0f111a&color=3b82f6" alt="User Avatar" id="profile-avatar">
+                        <span class="tooltip-text" style="bottom:-30px;">View Profile</span>
+                        
+                        <!-- Profile Dropdown -->
+                        <div class="dropdown-menu" id="profile-dropdown" style="min-width:240px; right:0; top:calc(100% + 15px);">
+                            <div style="padding:15px; border-bottom:1px solid var(--border-color); display:flex; align-items:center; gap:15px;">
+                                <img src="https://ui-avatars.com/api/?name=Admin+User&background=0f111a&color=3b82f6" alt="Avatar" style="width:45px; height:45px; border-radius:50%; border:2px solid var(--accent-blue)">
+                                <div>
+                                    <strong style="display:block; font-size:1rem; color:var(--text-primary)">Admin User</strong>
+                                    <span style="font-size:0.8rem; color:var(--text-secondary)">admin@complyai.com</span>
+                                </div>
+                            </div>
+                            <div style="padding:10px 0;">
+                                <a href="#" class="dropdown-item" id="btn-profile-account" style="flex-direction:row; align-items:center; gap:10px;">
+                                    <i class="fa-solid fa-user" style="color:var(--text-secondary); width:20px; text-align:center;"></i> My Account
+                                </a>
+                                <a href="#" class="dropdown-item" id="btn-profile-settings" style="flex-direction:row; align-items:center; gap:10px;">
+                                    <i class="fa-solid fa-gear" style="color:var(--text-secondary); width:20px; text-align:center;"></i> System Settings
+                                </a>
+                            </div>
+                            <div style="border-top:1px solid var(--border-color); padding:10px 0;">
+                                <a href="#" class="dropdown-item" style="flex-direction:row; align-items:center; gap:10px; color:var(--danger)">
+                                    <i class="fa-solid fa-arrow-right-from-bracket" style="width:20px; text-align:center;"></i> Sign Out
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="views-container">
+                <!-- Dashboard View -->
+                <section id="view-dashboard" class="view active">
+                    <div class="metrics-grid">
+                        <div class="metric-card clickable-card tooltip-container" id="card-score">
+                            <div class="metric-icon blue"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div class="metric-info">
+                                <h3 id="metric-score">98%</h3>
+                                <span>Compliance Score</span>
+                                <span class="trend">+2% from last week</span>
+                            </div>
+                            <span class="tooltip-text">Drill-down: View impacting Policies</span>
+                        </div>
+                        <div class="metric-card clickable-card tooltip-container" id="card-critical">
+                            <div class="metric-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div class="metric-info">
+                                <h3 id="metric-critical">0</h3>
+                                <span>Critical Updates</span>
+                                <span class="trend trend-neutral" id="trend-critical">System stable</span>
+                            </div>
+                            <span class="tooltip-text">Drill-down: View specific Regulations</span>
+                        </div>
+                        <div class="metric-card clickable-card tooltip-container" id="card-resolved">
+                            <div class="metric-icon green"><i class="fa-solid fa-check-to-slot"></i></div>
+                            <div class="metric-info">
+                                <h3 id="metric-resolved">2</h3>
+                                <span>Resolved (This Month)</span>
+                                <span class="trend">+1 since last report</span>
+                            </div>
+                            <span class="tooltip-text">View completed compliance actions</span>
+                        </div>
+                        <div class="metric-card clickable-card tooltip-container" id="card-ai">
+                            <div class="metric-icon purple"><i class="fa-solid fa-robot"></i></div>
+                            <div class="metric-info">
+                                <h3 id="metric-ai">0</h3>
+                                <span>AI Insights Generated</span>
+                                <span class="trend trend-neutral">Awaiting interactions</span>
+                            </div>
+                            <span class="tooltip-text">Open AI Chatbot to explore insights</span>
+                        </div>
+                    </div>
+                    
+                    <div class="integrations-row" id="integrations-container">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div class="card" style="margin-bottom: 25px;">
+                        <h2 style="display:flex; justify-content:space-between; align-items:center; border:none; margin:0; padding:0;">
+                            <span><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent-purple)"></i> Recommended Actions</span>
+                            <span class="tag" style="background:rgba(255,255,255,0.1)">AI Prioritized</span>
+                        </h2>
+                        <div class="action-panel-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:15px; margin-top:15px;" id="action-panel-container">
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid" style="grid-template-columns: 2fr 1fr;">
+                        <div class="card recent-updates">
+                            <h2>Compliance Deadlines & Updates</h2>
+                            <div class="update-list" id="dashboard-update-list">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 20px;">
+                            <div class="card chart-card tooltip-container">
+                                <h2>Risk Distribution</h2>
+                                <span class="tooltip-text" style="bottom:unset; top:10px; right:10px; left:unset; transform:none;">Click segments to filter dashboard</span>
+                                <div style="position: relative; height:200px; width:100%">
+                                    <canvas id="riskChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="card chart-card tooltip-container">
+                                <h2>Updates by Department</h2>
+                                <span class="tooltip-text" style="bottom:unset; top:10px; right:10px; left:unset; transform:none;">Click bars to filter dashboard</span>
+                                <div style="position: relative; height:200px; width:100%">
+                                    <canvas id="deptChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Regulations View -->
+                <section id="view-regulations" class="view">
+                    <div class="card">
+                        <h2>Monitored Regulations</h2>
+                        <div id="regulations-list" class="flex-list"></div>
+                    </div>
+                </section>
+
+                <!-- Policies View -->
+                <section id="view-policies" class="view">
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                            <h2 style="border:none; margin:0; padding:0;">Company Policies Directory</h2>
+                        </div>
+                        <div id="policies-list" class="flex-list"></div>
+                    </div>
+                </section>
+
+                <!-- Audit View -->
+                <section id="view-audit" class="view">
+                    <div class="card">
+                        <h2>Compliance Audit Log</h2>
+                        <table class="audit-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Event Description</th>
+                                    <th>Department</th>
+                                    <th>Region</th>
+                                    <th>Action Taken</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-log-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Chatbot Floating UI -->
+        <div class="chatbot-container">
+            <button class="chatbot-toggle tooltip-container" id="chatbot-toggle">
+                <i class="fa-solid fa-robot"></i>
+                <span class="tooltip-text" style="bottom:110%; transform:translateX(-80%); right:0; left:unset; width:120px;">Ask AI Assistant</span>
+            </button>
+            <div class="chatbot-window hidden" id="chatbot-window">
+                <div class="chat-header">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent-purple)"></i>
+                        <h4>AI Compliance Assistant</h4>
+                    </div>
+                    <button id="chatbot-close"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="chat-quick-actions">
+                    <button class="action-chip" onclick="document.getElementById('chat-input-text').value='What are the latest high-risk updates?'; document.getElementById('chat-send').click();">Latest High-Risk Updates</button>
+                    <button class="action-chip" onclick="document.getElementById('chat-input-text').value='Which department is most affected?'; document.getElementById('chat-send').click();">Most Affected Dept</button>
+                    <button class="action-chip" onclick="document.getElementById('chat-input-text').value='Explain KYC rules'; document.getElementById('chat-send').click();">Explain KYC rules</button>
+                </div>
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message ai">Hello! I am ready to process complex queries regarding the dashboard compliance state. Try the buttons above to get started!</div>
+                </div>
+                <div class="chat-input" style="padding-top:10px;">
+                    <input type="text" id="chat-input-text" placeholder="Ask a compliance query...">
+                    <button id="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div id="toast-container" class="toast-container"></div>
+        <div id="modal-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
